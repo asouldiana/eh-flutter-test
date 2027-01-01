@@ -14,7 +14,7 @@ class EhKazumiApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'EH Kazumi Desktop',
+      title: 'EH Kazumi',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark(),
       home: const _Shell(),
@@ -48,32 +48,73 @@ class _ShellState extends State<_Shell> {
     });
   }
 
+  void _select(int value) => setState(() => _index = value);
+
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Kazumi-style wide desktop shell: expanded rail on wide windows,
-        // compact rail when narrow. Content area always fills the rest.
-        final extended = constraints.maxWidth >= 1200;
-        return Scaffold(
-          body: Row(
-            children: [
-              SideNav(
-                index: _index,
-                extended: extended,
-                onChanged: (value) => setState(() => _index = value),
-              ),
-              const VerticalDivider(width: 1),
-              Expanded(
-                child: IndexedStack(index: _index, children: _pages),
-              ),
-            ],
-          ),
-        );
+    // Android back button: from a non-home tab, go back to Home first
+    // instead of exiting the app. Pushed routes (detail / reader) sit
+    // above this shell, so back there pops them normally.
+    return PopScope(
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _index != 0) _select(0);
       },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final body = IndexedStack(index: _index, children: _pages);
+          // Phone / narrow window: bottom navigation bar (Android style).
+          if (width < 600) {
+            return Scaffold(
+              body: body,
+              bottomNavigationBar: NavigationBar(
+                selectedIndex: _index,
+                onDestinationSelected: _select,
+                destinations: const [
+                  NavigationDestination(
+                    icon: Icon(Icons.home_outlined),
+                    selectedIcon: Icon(Icons.home),
+                    label: '首页',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.search),
+                    label: '搜索',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.favorite_border),
+                    selectedIcon: Icon(Icons.favorite),
+                    label: '收藏',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.settings_outlined),
+                    selectedIcon: Icon(Icons.settings),
+                    label: '设置',
+                  ),
+                ],
+              ),
+            );
+          }
+          // Kazumi-style wide shell: expanded rail on wide windows,
+          // compact rail in between. Content fills the rest.
+          return Scaffold(
+            body: Row(
+              children: [
+                SideNav(
+                  index: _index,
+                  extended: width >= 1200,
+                  onChanged: _select,
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: body),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
