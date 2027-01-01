@@ -29,12 +29,12 @@ class GalleryGrid extends StatelessWidget {
                     ? 250.0
                     : 280.0;
         return GridView.builder(
-          padding: EdgeInsets.all(phone ? 12 : 20),
+          padding: EdgeInsets.fromLTRB(phone?16:28,12,phone?16:28,20),
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: maxExtent,
-            mainAxisSpacing: phone ? 12 : 16,
-            crossAxisSpacing: phone ? 12 : 16,
-            childAspectRatio: 0.68,
+            mainAxisSpacing: phone ? 18 : 26,
+            crossAxisSpacing: phone ? 14 : 18,
+            childAspectRatio: 0.60,
           ),
           itemCount: galleries.length,
           itemBuilder: (context, index) {
