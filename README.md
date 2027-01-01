@@ -1,6 +1,6 @@
-# EH Kazumi Desktop（Windows 第一版）
+# EH Kazumi（Windows + Android）
 
-Kazumi 式宽广桌面界面 + EhViewer 式内容浏览的 Flutter Windows 应用。
+Kazumi 式宽广界面 + EhViewer 式内容浏览的 Flutter 应用，同一套代码跑 Windows 和安卓。
 
 ## 功能
 
@@ -18,7 +18,17 @@ Kazumi 式宽广桌面界面 + EhViewer 式内容浏览的 Flutter Windows 应�
   窗口越宽列越多、卡片不被拉变形
 - 详情页宽屏为左信息栏 + 右缩略图墙，窄屏自动上下排布
 
-## 阅读器键盘翻页（可绑定）
+## 安卓适配
+
+- 窄屏（<600px）自动切换为底部导航栏（首页 / 搜索 / 收藏 / 设置），
+  宽屏保持 Kazumi 式侧边导航
+- 画廊网格手机上 2 列、详情缩略图墙约 3 列，边距收紧
+- 阅读器触摸操作：左右滑动翻页、点按左/右三分之一翻页、
+  点按中间显示/隐藏顶栏和进度条、双指缩放
+- 系统返回键/侧滑返回：阅读器、详情页正常返回上一页；
+  在非首页标签页按返回先回首页，再按才退出
+
+## 阅读器键盘翻页（Windows，可绑定）
 
 默认绑定，设置页可逐项改键：
 
@@ -49,9 +59,45 @@ flutter build windows --release
 
 产物在 `build\windows\x64\runner\Release\`。
 
+## 运行（Android）
+
+需要 Flutter SDK 与 Android Studio（或 Android SDK + JDK 17），
+手机开启 USB 调试并连接电脑（或开模拟器）：
+
+```bash
+flutter create --platforms=android .   # 首次生成 android/ 工程目录
+flutter pub get
+flutter devices                        # 确认手机/模拟器在列表里
+flutter run                            # 调试运行到手机
+```
+
+注意：`android/app/src/main/AndroidManifest.xml` 里已声明
+`INTERNET` 权限（联网拉取画廊和图片，release 版必需；
+这是本应用唯一需要的权限）。如果 `flutter create` 把这个文件
+重新生成覆盖了，把 INTERNET 权限那一行加回去。
+
+打包 APK（自己装机用）：
+
+```bash
+flutter build apk --release
+```
+
+产物在 `build/app/outputs/flutter-apk/app-release.apk`，
+传到手机上安装即可（需允许安装未知来源应用）。
+
+打包 AAB（上架 Google Play 用）：
+
+```bash
+flutter build appbundle --release
+```
+
+产物在 `build/app/outputs/bundle/release/app-release.aab`。
+正式签名需在 `android/key.properties` 配置自己的 keystore，
+未配置时 release 包使用调试签名，只能自己装、不能上架。
+
 ## 说明
 
 - ExHentai 需要在设置里填登录 Cookie（`ipb_member_id` / `ipb_pass_hash` / `igneous`）。
-- 安卓 / iOS 版之后再做；当前代码结构（models / services / pages / widgets）
+- iOS 版之后再做；当前代码结构（models / services / pages / widgets）
   可直接复用，只需补对应平台工程。
 - 本项目仅为个人学习用途的客户端界面，内容来自用户自行访问的站点。
