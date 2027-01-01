@@ -4,7 +4,8 @@ import '../models/gallery.dart';
 import '../pages/detail_page.dart';
 import 'gallery_card.dart';
 
-/// Wide-screen adaptive grid: more columns as the window grows, like Kazumi.
+/// Adaptive grid: more columns as the window grows, like Kazumi.
+/// Phones (<600px) get 2 columns with tighter padding.
 class GalleryGrid extends StatelessWidget {
   const GalleryGrid({super.key, required this.galleries});
 
@@ -15,17 +16,20 @@ class GalleryGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final maxExtent = width > 1600
-            ? 230.0
-            : width > 1100
-                ? 250.0
-                : 280.0;
+        final phone = width < 600;
+        final maxExtent = phone
+            ? 180.0
+            : width > 1600
+                ? 230.0
+                : width > 1100
+                    ? 250.0
+                    : 280.0;
         return GridView.builder(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(phone ? 12 : 20),
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: maxExtent,
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
+            mainAxisSpacing: phone ? 12 : 16,
+            crossAxisSpacing: phone ? 12 : 16,
             childAspectRatio: 0.68,
           ),
           itemCount: galleries.length,
