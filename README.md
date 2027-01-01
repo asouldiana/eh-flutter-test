@@ -25,7 +25,7 @@ Kazumi 式界面与操作逻辑，一个软件同时浏览 EH（E-Hentai / ExHen
 
 安卓漫画阅读软件，界面与功能 1:1 还原 Mihon，只改了名字和图标：应用名「全知全能的神」，图标为行书「神」字，软件内 Mihon 字样改为 God。
 
-**[进入全知全能的神](god-app/)**
+**[下载《全知全能的神》V1 APK](https://github.com/asouldiana/eh-flutter-test/releases/download/god-v1/god-v1.apk)**
 
 本软件基于开源项目 Mihon 修改，原项目地址：https://github.com/mihonapp/mihon
 
