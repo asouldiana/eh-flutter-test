@@ -5,6 +5,7 @@ import '../models/gallery_detail.dart';
 import '../services/eh_api.dart';
 import '../services/favorites_service.dart';
 import '../services/storage_service.dart';
+import '../services/tag_translation_service.dart';
 import '../widgets/state_views.dart';
 import 'reader_page.dart';
 
@@ -31,6 +32,8 @@ class _DetailPageState extends State<DetailPage> {
   Future<void> _load() async {
     setState(() => _error = null);
     try {
+      // Load EH tag Chinese translation (cached; EhTagTranslation db).
+      await TagTranslationService.instance.ensureLoaded();
       final detail = await EhApi.instance.fetchDetail(widget.gallery);
       final favorite =
           await FavoritesService.instance.isFavorite(widget.gallery.id);
@@ -152,14 +155,14 @@ class _DetailPageState extends State<DetailPage> {
           ),
           const SizedBox(height: 20),
           for (final entry in detail.tagGroups.entries) ...[
-            Text(entry.key,
+            Text(TagTranslationService.instance.namespaceName(entry.key),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: entry.value
-                  .map((tag) => Chip(label: Text(tag)))
+                  .map((tag) => Chip(label: Text(TagTranslationService.instance.translate(entry.key, tag))))
                   .toList(),
             ),
             const SizedBox(height: 14),
