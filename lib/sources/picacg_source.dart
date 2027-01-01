@@ -64,6 +64,16 @@ class PicacgSource extends BaseSource {
   }
 
   @override
+  Future<List<Gallery>> browse(BrowseMode mode, {int page = 1}) async {
+    if (mode == BrowseMode.hot || mode == BrowseMode.ranking) {
+      final data = await getJson('/comics/leaderboard',
+          query: {'tt': 'H24', 'ct': 'VC'}, auth: true);
+      return extractList(data).map(_toGallery).where((g) => g.id.isNotEmpty).toList();
+    }
+    return search('', page: page);
+  }
+
+  @override
   Future<GalleryDetail> detail(Gallery gallery) async {
     final data = await getJson('/comics/${gallery.id}', auth: true);
     final list = extractList(data);
