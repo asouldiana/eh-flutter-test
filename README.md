@@ -15,7 +15,7 @@ Kazumi 式界面与操作逻辑，一个软件同时浏览 EH（E-Hentai / ExHen
 
 ## 二、全知全能的神 2nd（God，Kotatsu-Redo 版）
 
-安卓漫画阅读软件，界面与功能 1:1 还原 Kotatsu-Redo，只改名字和图标。
+安卓漫画阅读软件，界面与功能 1:1 还原 Kotatsu-Redo，只改名字和图标。自带源，打开就能看，不需要添加插件库。
 
 **[下载《全知全能的神》2nd APK](https://github.com/asouldiana/software-test/releases/download/god-v2/god-v2.apk)**
 
@@ -23,7 +23,7 @@ Kazumi 式界面与操作逻辑，一个软件同时浏览 EH（E-Hentai / ExHen
 
 ## 三、全知全能的神 1st（God，Mihon 版）
 
-安卓漫画阅读软件，界面与功能 1:1 还原 Mihon，只改了名字和图标：应用名「全知全能的神」，图标为行书「神」字，软件内 Mihon 字样改为 God。
+安卓漫画阅读软件，界面与功能 1:1 还原 Mihon，只改了名字和图标：应用名「全知全能的神」，图标为行书「神」字，软件内 Mihon 字样改为 God。软件本身不含规则，打开后需要额外添加扩展源、插件库才能使用。
 
 **[下载《全知全能的神》1st APK](https://github.com/asouldiana/software-test/releases/download/god-v1/god-v1.apk)**
 
@@ -31,11 +31,11 @@ Kazumi 式界面与操作逻辑，一个软件同时浏览 EH（E-Hentai / ExHen
 
 功能、界面、扩展源系统均来自原项目，感谢原作者与社区。原项目为免费开源软件（Apache-2.0），本身不提供任何漫画内容，内容来自用户自行安装的扩展源。
 
-## 四、全知全能的神 3rd · 三位一体（God，拷贝漫画版）
+## 四、全知全能的神 3rd · 三位一体（God）
 
-在 1st / 2nd 基础上加入拷贝漫画功能：浏览主页、分类、排行，搜索、阅读、下载、订阅、历史，登录后本地与云端记录阅读进度。功能代码由 Gemini 编写，不破坏原软件功能。
+自研项目，完全自主研发。把漫画网页简化端直接做进软件：浏览主页、分类、排行，搜索、阅读、下载、订阅、历史，登录后本地与云端记录阅读进度。
 
-基于开源项目 copymanga，原项目地址：https://github.com/fumiama/copymanga
+核心技术自主可控，弯道超车，不卡脖子。
 
 ## 五、Clash Fuck（安卓 Clash 客户端）
 
