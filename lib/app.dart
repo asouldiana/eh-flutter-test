@@ -79,18 +79,15 @@ class _ShellState extends State<_Shell> {
         if (!didPop && _index != 0) _select(0);
       },
       child: LayoutBuilder(builder: (context, constraints) {
-        // Phone (<600px): Kazumi mobile — dark theme, bottom bar.
+        // Phone (<600px): Kazumi mobile — white/light theme, bottom bar.
         // Desktop keeps the previous light left-rail layout.
         if (constraints.maxWidth < 600) {
           final bottom = _bottomPages.indexOf(_index);
-          return Theme(
-            data: AppTheme.dark(),
-            child: Scaffold(
-              body: IndexedStack(index: _index, children: _pages),
-              bottomNavigationBar: MobileBottomNav(
-                index: bottom < 0 ? 0 : bottom,
-                onChanged: (i) => _select(_bottomPages[i]),
-              ),
+          return Scaffold(
+            body: IndexedStack(index: _index, children: _pages),
+            bottomNavigationBar: MobileBottomNav(
+              index: bottom < 0 ? 0 : bottom,
+              onChanged: (i) => _select(_bottomPages[i]),
             ),
           );
         }
