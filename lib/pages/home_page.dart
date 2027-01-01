@@ -154,13 +154,13 @@ class _HomePageState extends State<HomePage> {
       ]),
     );
     return Scaffold(
-      // Phone Kazumi: pale-blue rounded back-to-top button, bottom right.
+      // Phone Kazumi: rounded back-to-top button, bottom right.
       floatingActionButton: phone && _showTop
           ? FloatingActionButton(
               onPressed: () => _scroll.animateTo(0,
                   duration: const Duration(milliseconds: 350), curve: Curves.easeOut),
-              backgroundColor: const Color(0xFFDCE9FF),
-              foregroundColor: const Color(0xFF111827),
+              backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+              foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               child: const Icon(Icons.arrow_upward),
             )
