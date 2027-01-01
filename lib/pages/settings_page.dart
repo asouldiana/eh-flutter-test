@@ -102,6 +102,27 @@ class _SettingsPageState extends State<SettingsPage> {
                 MaterialPageRoute(builder: (_) => const SourcesPage()),
               ),
             ),
+          const Text('外观', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: _storage.themeModeNotifier,
+            builder: (context, mode, _) => SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(
+                    value: ThemeMode.light,
+                    icon: Icon(Icons.light_mode_outlined),
+                    label: Text('浅色')),
+                ButtonSegment(
+                    value: ThemeMode.dark,
+                    icon: Icon(Icons.dark_mode_outlined),
+                    label: Text('深色')),
+              ],
+              selected: {mode},
+              onSelectionChanged: (selection) =>
+                  _storage.setThemeMode(selection.first),
+            ),
+          ),
+          const SizedBox(height: 24),
           const Text('站点', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           SwitchListTile(
             title: const Text('使用 ExHentai（需要登录 Cookie）'),
