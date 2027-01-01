@@ -9,8 +9,11 @@ import '../widgets/state_views.dart';
 enum HomeMode { hot('热门漫画'), ranking('排名'), latest('最新'), recommend('推荐');
   const HomeMode(this.label); final String label; }
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, this.initialMode = HomeMode.hot});
+  const HomePage({super.key, this.initialMode = HomeMode.hot, this.onSearch});
   final HomeMode initialMode;
+
+  /// Phone header search icon (desktop uses the left rail instead).
+  final VoidCallback? onSearch;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -23,11 +26,23 @@ class _HomePageState extends State<HomePage> {
   bool _loadingMore = false;
   int _page = 0;
   late HomeMode _mode = widget.initialMode;
+  final _scroll = ScrollController();
+  bool _showTop = false;
 
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(() {
+      final show = _scroll.hasClients && _scroll.offset > 400;
+      if (show != _showTop) setState(() => _showTop = show);
+    });
     _load();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -76,22 +91,48 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final titleColor = Theme.of(context).colorScheme.onSurface;
+    final modeMenu = PopupMenuButton<HomeMode>(
+      initialValue: _mode,
+      onSelected: (m) { setState(() => _mode = m); _load(); },
+      itemBuilder: (_) => [for (final m in HomeMode.values) PopupMenuItem(value: m, child: Text(m.label))],
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(_mode.label, style: TextStyle(fontSize: phone ? 34 : 30, fontWeight: FontWeight.w800, color: titleColor)),
+        Icon(Icons.keyboard_arrow_down, size: phone ? 30 : 28, color: titleColor),
+      ]),
+    );
     return Scaffold(
+      // Phone Kazumi: green rounded back-to-top button, bottom right.
+      floatingActionButton: phone && _showTop
+          ? FloatingActionButton(
+              onPressed: () => _scroll.animateTo(0,
+                  duration: const Duration(milliseconds: 350), curve: Curves.easeOut),
+              backgroundColor: const Color(0xFF2E5B3E),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+              child: const Icon(Icons.arrow_upward),
+            )
+          : null,
       body: SafeArea(child: Column(children: [
-        Padding(padding: const EdgeInsets.fromLTRB(28, 18, 16, 8), child: Row(children: [
-          PopupMenuButton<HomeMode>(
-            initialValue: _mode,
-            onSelected: (m) { setState(() => _mode = m); _load(); },
-            itemBuilder: (_) => [for (final m in HomeMode.values) PopupMenuItem(value: m, child: Text(m.label))],
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(_mode.label, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Color(0xFF111827))),
-              const Icon(Icons.keyboard_arrow_down, size: 28),
+        if (phone) ...[
+          // Search + history at top right, big title below left.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+            child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              IconButton(tooltip: '搜索', onPressed: widget.onSearch, icon: const Icon(Icons.search, size: 27)),
+              IconButton(tooltip: '历史', onPressed: _load, icon: const Icon(Icons.history, size: 27)),
             ]),
           ),
-          const Spacer(),
-          IconButton(tooltip: '历史', onPressed: _load, icon: const Icon(Icons.history)),
-          IconButton(tooltip: '关闭', onPressed: () => SystemNavigator.pop(), icon: const Icon(Icons.close)),
-        ])),
+          Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+              child: Align(alignment: Alignment.centerLeft, child: modeMenu)),
+        ] else
+          Padding(padding: const EdgeInsets.fromLTRB(28, 18, 16, 8), child: Row(children: [
+            modeMenu,
+            const Spacer(),
+            IconButton(tooltip: '历史', onPressed: _load, icon: const Icon(Icons.history)),
+            IconButton(tooltip: '关闭', onPressed: () => SystemNavigator.pop(), icon: const Icon(Icons.close)),
+          ])),
         Expanded(child: _loading
           ? const LoadingView()
           : _error != null
@@ -100,7 +141,7 @@ class _HomePageState extends State<HomePage> {
                   ? const EmptyView(message: '没有解析到画廊，请检查网络或 Cookie')
                   : Column(
                       children: [
-                        Expanded(child: GalleryGrid(galleries: _galleries)),
+                        Expanded(child: GalleryGrid(galleries: _galleries, controller: _scroll)),
                         Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: FilledButton.tonal(
