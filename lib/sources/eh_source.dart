@@ -7,7 +7,7 @@ import 'source.dart';
 /// Built-in E-Hentai source, adapted to the same interface as the
 /// extension sources. Existing home/search/detail flow is unchanged;
 /// this only lets EH appear alongside 禁漫天堂 / picACG in 源管理.
-class EhSource implements MangaSource {
+class EhSource extends MangaSource {
   @override
   String get id => 'eh';
   @override
