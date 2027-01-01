@@ -1,0 +1,53 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      EH Kazumi (Android)
+
+      Permission notes:
+      - INTERNET is the only permission this app needs: it fetches gallery
+        pages and images over HTTPS. It must be declared here in the main
+        manifest, otherwise release builds cannot reach the network
+        (Flutter only adds it automatically to debug/profile manifests).
+      - No storage, camera, location, or notification permissions are used.
+        Favorites and settings are stored in app-private storage via
+        shared_preferences, which needs no permission.
+      - Cleartext (http) traffic is not enabled; all requests are HTTPS,
+        so android:usesCleartextTraffic is intentionally left unset.
+
+      If flutter create (platforms=android) regenerates this file,
+      re-add the INTERNET permission below.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="EH Kazumi"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>
