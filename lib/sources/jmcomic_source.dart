@@ -38,6 +38,17 @@ class JmComicSource extends BaseSource {
   }
 
   @override
+  Future<List<Gallery>> browse(BrowseMode mode, {int page = 1}) async {
+    final path = switch (mode) {
+      BrowseMode.hot || BrowseMode.ranking => '/promote',
+      BrowseMode.latest => '/latest',
+      BrowseMode.recommend => '/search',
+    };
+    final data = await getJson(path, query: {'page': '$page'}, auth: true);
+    return extractList(data).map(_toGallery).where((g) => g.id.isNotEmpty).toList();
+  }
+
+  @override
   Future<GalleryDetail> detail(Gallery gallery) async {
     final data = await getJson('/album', query: {'id': gallery.id}, auth: true);
     final m = data is Map<String, dynamic> ? data : <String, dynamic>{};
