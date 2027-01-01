@@ -4,7 +4,7 @@
 
 ## 一、综合漫画客户端（EH / 禁漫天堂 / picACG）
 
-Kazumi 式界面与操作逻辑，一个软件同时浏览 EH（E-Hentai / ExHentai）、禁漫天堂、picACG 三个站，左上角一键切换内容源。
+把几个好项目的好功能总结到一起：界面与操作逻辑引用 Kazumi，内容来自 EH（E-Hentai / ExHentai）、禁漫天堂、picACG 三个站，EH 标签中文翻译引用 EhSyringe。一个软件同时浏览三站，左上角一键切换内容源。
 
 **[下载 APK，安装即可使用](https://github.com/asouldiana/software-test/releases/download/v0.1.0/eh-flutter-test.apk)**
 
@@ -12,6 +12,15 @@ Kazumi 式界面与操作逻辑，一个软件同时浏览 EH（E-Hentai / ExHen
 - EH 标签中文翻译，中文搜标签
 - 账号登录（禁漫 / picACG），登录后本地收藏与账号收藏自动合并，一条不丢
 - 深色 / 浅色双主题，设置里自由切换
+
+引用的原项目，感谢原作者与社区：
+
+- 界面与操作逻辑：Kazumi https://github.com/Predidit/Kazumi
+- EH 内容与浏览方式：EhViewer https://github.com/xiaojieonly/Ehviewer_CN_SXJ
+- EH 标签翻译：EhSyringe https://github.com/EhTagTranslation/EhSyringe
+- 扩展源思路参考：Mihon https://github.com/mihonapp/mihon
+
+本项目只是把这些好功能做一个总结，内容来自用户自行访问的站点。
 
 ## 二、全知全能的神 2nd（God，Kotatsu-Redo 版）
 
