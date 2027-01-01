@@ -7,9 +7,13 @@ import 'gallery_card.dart';
 /// Adaptive grid: more columns as the window grows, like Kazumi.
 /// Phones (<600px) get 2 columns with tighter padding.
 class GalleryGrid extends StatelessWidget {
-  const GalleryGrid({super.key, required this.galleries});
+  const GalleryGrid({super.key, required this.galleries, this.onTapGallery, this.onLongPressGallery});
 
   final List<Gallery> galleries;
+
+  /// Override tap handling (e.g. extension-source favorites).
+  final void Function(Gallery gallery)? onTapGallery;
+  final void Function(Gallery gallery)? onLongPressGallery;
 
   @override
   Widget build(BuildContext context) {
@@ -35,12 +39,23 @@ class GalleryGrid extends StatelessWidget {
           itemCount: galleries.length,
           itemBuilder: (context, index) {
             final gallery = galleries[index];
-            return GalleryCard(
+            return GestureDetector(
+              onLongPress: onLongPressGallery == null
+                  ? null
+                  : () => onLongPressGallery!(gallery),
+              child: GalleryCard(
               gallery: gallery,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => DetailPage(gallery: gallery),
-                ),
+              onTap: () {
+                if (onTapGallery != null) {
+                  onTapGallery!(gallery);
+                } else {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => DetailPage(gallery: gallery),
+                    ),
+                  );
+                }
+              },
               ),
             );
           },
