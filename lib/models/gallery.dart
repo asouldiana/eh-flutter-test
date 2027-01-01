@@ -10,6 +10,7 @@ class Gallery {
     this.pages = 0,
     this.posted = '',
     this.tags = const [],
+    this.sourceId = 'eh',
   });
 
   final String id;
@@ -23,6 +24,13 @@ class Gallery {
   final String posted;
   final List<String> tags;
 
+  /// Which extension source this came from ('eh' = built-in E-Hentai).
+  final String sourceId;
+
+  /// Identity for favorite de-duplication: same id on different
+  /// sources is a different comic.
+  String get favoriteKey => '$sourceId:$id';
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'token': token,
@@ -34,6 +42,7 @@ class Gallery {
         'pages': pages,
         'posted': posted,
         'tags': tags,
+        'sourceId': sourceId,
       };
 
   factory Gallery.fromJson(Map<String, dynamic> json) => Gallery(
@@ -49,5 +58,6 @@ class Gallery {
         tags: (json['tags'] as List<dynamic>? ?? [])
             .map((e) => e.toString())
             .toList(),
+        sourceId: json['sourceId'] as String? ?? 'eh',
       );
 }
