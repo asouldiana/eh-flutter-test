@@ -14,6 +14,23 @@ jobs:
         run: |
           mkdir -p cf-src
           unzip -q clash-fuck/clash-fuck-source.zip -d cf-src
+          if [ ! -f cf-src/src/pubspec.yaml ]; then
+            pubspec=$(find cf-src -name pubspec.yaml -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-)
+            if [ -z "$pubspec" ]; then
+              echo "pubspec.yaml not found in zip:"
+              find cf-src -maxdepth 3 -print
+              exit 1
+            fi
+            project_dir=$(dirname "$pubspec")
+            echo "Normalizing project root: $project_dir -> cf-src/src"
+            rm -rf /tmp/cf-project
+            mkdir -p /tmp/cf-project
+            cp -a "$project_dir"/. /tmp/cf-project/
+            rm -rf cf-src
+            mkdir -p cf-src/src
+            cp -a /tmp/cf-project/. cf-src/src/
+          fi
+          ls cf-src/src
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
