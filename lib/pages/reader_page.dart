@@ -16,11 +16,16 @@ class ReaderPage extends StatefulWidget {
     required this.title,
     required this.pageUrls,
     this.initialPage = 0,
+    this.directImages = false,
   });
 
   final String title;
   final List<String> pageUrls;
   final int initialPage;
+
+  /// True when [pageUrls] are already direct image URLs (extension
+  /// sources); false for E-Hentai image pages that need resolving.
+  final bool directImages;
 
   @override
   State<ReaderPage> createState() => _ReaderPageState();
@@ -84,7 +89,9 @@ class _ReaderPageState extends State<ReaderPage> {
   Future<String> _imageUrl(int index) async {
     final cached = _imageCache[index];
     if (cached != null) return cached;
-    final url = await EhApi.instance.fetchImageUrl(widget.pageUrls[index]);
+    final url = widget.directImages
+        ? widget.pageUrls[index]
+        : await EhApi.instance.fetchImageUrl(widget.pageUrls[index]);
     _imageCache[index] = url;
     return url;
   }
