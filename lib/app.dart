@@ -16,11 +16,16 @@ class EhKazumiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'EH Kazumi',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      home: const _Shell(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: StorageService.instance.themeModeNotifier,
+      builder: (context, mode, _) => MaterialApp(
+        title: 'EH Kazumi',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: mode,
+        home: const _Shell(),
+      ),
     );
   }
 }
@@ -79,8 +84,8 @@ class _ShellState extends State<_Shell> {
         if (!didPop && _index != 0) _select(0);
       },
       child: LayoutBuilder(builder: (context, constraints) {
-        // Phone (<600px): Kazumi mobile — white/light theme, bottom bar.
-        // Desktop keeps the previous light left-rail layout.
+        // Phone (<600px): Kazumi mobile bottom bar; desktop left rail.
+        // Light/dark follows the Settings choice (default light).
         if (constraints.maxWidth < 600) {
           final bottom = _bottomPages.indexOf(_index);
           return Scaffold(
