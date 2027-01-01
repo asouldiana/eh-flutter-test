@@ -11,7 +11,7 @@ class EhSource implements MangaSource {
   @override
   String get id => 'eh';
   @override
-  String get name => 'E-Hentai';
+  String get name => 'EH';
   @override
   String get description => '内置源，首页/搜索即此源；ExHentai 在设置里填 Cookie';
   @override
