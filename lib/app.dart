@@ -18,7 +18,7 @@ class EhKazumiApp extends StatelessWidget {
     return MaterialApp(
       title: 'EH Kazumi',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark(),
+      theme: AppTheme.light(),
       home: const _Shell(),
     );
   }
@@ -43,6 +43,7 @@ class _ShellState extends State<_Shell> {
   static List<Widget> get _pages => [
         const HomePage(),
         const SearchPage(),
+        const HomePage(initialMode: HomeMode.ranking),
         const FavoritesPage(),
         if (_showSources) const SourcesPage(),
         const SettingsPage(),
@@ -71,63 +72,11 @@ class _ShellState extends State<_Shell> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _index != 0) _select(0);
       },
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final body = IndexedStack(index: _index, children: _pages);
-          // Phone / narrow window: bottom navigation bar (Android style).
-          if (width < 600) {
-            return Scaffold(
-              body: body,
-              bottomNavigationBar: NavigationBar(
-                selectedIndex: _index,
-                onDestinationSelected: _select,
-                destinations: [
-                  const NavigationDestination(
-                    icon: Icon(Icons.home_outlined),
-                    selectedIcon: Icon(Icons.home),
-                    label: '首页',
-                  ),
-                  const NavigationDestination(
-                    icon: Icon(Icons.search),
-                    label: '搜索',
-                  ),
-                  const NavigationDestination(
-                    icon: Icon(Icons.favorite_border),
-                    selectedIcon: Icon(Icons.favorite),
-                    label: '收藏',
-                  ),
-                  if (_showSources)
-                    const NavigationDestination(
-                      icon: Icon(Icons.extension_outlined),
-                      selectedIcon: Icon(Icons.extension),
-                      label: '扩展源',
-                    ),
-                  const NavigationDestination(
-                    icon: Icon(Icons.settings_outlined),
-                    selectedIcon: Icon(Icons.settings),
-                    label: '设置',
-                  ),
-                ],
-              ),
-            );
-          }
-          // Kazumi-style wide shell: expanded rail on wide windows,
-          // compact rail in between. Content fills the rest.
-          return Scaffold(
-            body: Row(
-              children: [
-                SideNav(
-                  index: _index,
-                  extended: width >= 1200,
-                  onChanged: _select,
-                ),
-                const VerticalDivider(width: 1),
-                Expanded(child: body),
-              ],
-            ),
-          );
-        },
+      child: Scaffold(
+        body: Row(children: [
+          SideNav(index: _index, onChanged: _select, onSearch: () => _select(1), showSources: _showSources),
+          Expanded(child: IndexedStack(index: _index, children: _pages)),
+        ]),
       ),
     );
   }
