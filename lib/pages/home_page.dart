@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../models/gallery.dart';
 import '../services/eh_api.dart';
+import '../sources/source.dart';
+import '../sources/source_registry.dart';
+import 'reader_page.dart';
 import '../widgets/gallery_grid.dart';
 import '../widgets/state_views.dart';
 
@@ -26,6 +29,9 @@ class _HomePageState extends State<HomePage> {
   bool _loadingMore = false;
   int _page = 0;
   late HomeMode _mode = widget.initialMode;
+  // Top-left big title switches the content source (EH/禁漫/picACG);
+  // 热门/排名/最新/推荐 is the secondary switch below it.
+  MangaSource _source = SourceRegistry.all.first;
   final _scroll = ScrollController();
   bool _showTop = false;
 
@@ -63,12 +69,43 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  Future<List<Gallery>> _fetch(int page) => switch (_mode) {
-        HomeMode.hot => EhApi.instance.fetchGalleries(page: page, path: '/popular'),
-        HomeMode.ranking => EhApi.instance.fetchGalleries(page: page, path: '/toplist.php'),
-        HomeMode.latest => EhApi.instance.fetchGalleries(page: page),
-        HomeMode.recommend => EhApi.instance.fetchGalleries(page: page, query: 'language:chinese'),
-      };
+  Future<List<Gallery>> _fetch(int page) {
+    if (_source.id != 'eh') {
+      return _source.browse(
+        BrowseMode.values[_mode.index],
+        page: page + 1,
+      );
+    }
+    return switch (_mode) {
+      HomeMode.hot => EhApi.instance.fetchGalleries(page: page, path: '/popular'),
+      HomeMode.ranking => EhApi.instance.fetchGalleries(page: page, path: '/toplist.php'),
+      HomeMode.latest => EhApi.instance.fetchGalleries(page: page),
+      HomeMode.recommend => EhApi.instance.fetchGalleries(page: page, query: 'language:chinese'),
+    };
+  }
+
+  Future<void> _openSource(Gallery gallery) async {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+    try {
+      final images = await _source.pageImages(gallery);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      if (images.isEmpty) throw SourceException('没有拿到页图');
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => ReaderPage(
+            title: gallery.title, pageUrls: images, directImages: true),
+      ));
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toString())));
+    }
+  }
   Future<void> _loadMore() async {
     if (_loadingMore) return;
     setState(() => _loadingMore = true);
@@ -93,13 +130,27 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final phone = MediaQuery.sizeOf(context).width < 600;
     final titleColor = Theme.of(context).colorScheme.onSurface;
-    final modeMenu = PopupMenuButton<HomeMode>(
-      initialValue: _mode,
-      onSelected: (m) { setState(() => _mode = m); _load(); },
-      itemBuilder: (_) => [for (final m in HomeMode.values) PopupMenuItem(value: m, child: Text(m.label))],
+    final sourceMenu = PopupMenuButton<MangaSource>(
+      initialValue: _source,
+      onSelected: (src) { setState(() => _source = src); _load(); },
+      itemBuilder: (_) => [for (final src in SourceRegistry.all) PopupMenuItem(value: src, child: Text(src.name))],
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(_mode.label, style: TextStyle(fontSize: phone ? 34 : 30, fontWeight: FontWeight.w800, color: titleColor)),
+        Text(_source.name, style: TextStyle(fontSize: phone ? 34 : 30, fontWeight: FontWeight.w800, color: titleColor)),
         Icon(Icons.keyboard_arrow_down, size: phone ? 30 : 28, color: titleColor),
+      ]),
+    );
+    final modeChips = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+        for (final m in HomeMode.values)
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: Text(m.label),
+              selected: _mode == m,
+              onSelected: (_) { setState(() => _mode = m); _load(); },
+            ),
+          ),
       ]),
     );
     return Scaffold(
@@ -125,11 +176,13 @@ class _HomePageState extends State<HomePage> {
             ]),
           ),
           Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-              child: Align(alignment: Alignment.centerLeft, child: modeMenu)),
+              child: Align(alignment: Alignment.centerLeft, child: sourceMenu)),
+          Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10), child: modeChips),
         ] else
           Padding(padding: const EdgeInsets.fromLTRB(28, 18, 16, 8), child: Row(children: [
-            modeMenu,
-            const Spacer(),
+            sourceMenu,
+            const SizedBox(width: 20),
+            Expanded(child: modeChips),
             IconButton(tooltip: '历史', onPressed: _load, icon: const Icon(Icons.history)),
             IconButton(tooltip: '关闭', onPressed: () => SystemNavigator.pop(), icon: const Icon(Icons.close)),
           ])),
@@ -141,7 +194,7 @@ class _HomePageState extends State<HomePage> {
                   ? const EmptyView(message: '没有解析到画廊，请检查网络或 Cookie')
                   : Column(
                       children: [
-                        Expanded(child: GalleryGrid(galleries: _galleries, controller: _scroll)),
+                        Expanded(child: GalleryGrid(galleries: _galleries, controller: _scroll, onTapGallery: _source.id == 'eh' ? null : _openSource)),
                         Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: FilledButton.tonal(
