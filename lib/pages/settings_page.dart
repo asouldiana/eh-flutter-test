@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/key_bindings.dart';
 import '../services/storage_service.dart';
+import 'sources_page.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -90,6 +92,16 @@ class _SettingsPageState extends State<SettingsPage> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          if (defaultTargetPlatform == TargetPlatform.android)
+            ListTile(
+              leading: const Icon(Icons.extension_outlined),
+              title: const Text('扩展源'),
+              subtitle: const Text('EH / 禁漫天堂 / picACG'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SourcesPage()),
+              ),
+            ),
           const Text('站点', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           SwitchListTile(
             title: const Text('使用 ExHentai（需要登录 Cookie）'),
