@@ -4,6 +4,8 @@ import '../models/gallery_detail.dart';
 /// One extension source = one manga site (Mihon-style).
 /// Implementations must never throw away local data: account data is
 /// merged into local favorites by [FavoritesService.mergeAccountFavorites].
+enum BrowseMode { hot, ranking, latest, recommend }
+
 abstract class MangaSource {
   String get id;            // stable, e.g. 'jmcomic' / 'picacg'
   String get name;          // display name
@@ -16,6 +18,11 @@ abstract class MangaSource {
   Future<void> setBaseUrl(String url);
 
   Future<List<Gallery>> search(String query, {int page = 1});
+
+  /// Home feed for a mode; sources override with their hot/ranking
+  /// endpoints, default is a plain empty search.
+  Future<List<Gallery>> browse(BrowseMode mode, {int page = 1}) =>
+      search('', page: page);
   Future<GalleryDetail> detail(Gallery gallery);
 
   /// Direct image URLs for the reader, in page order.
