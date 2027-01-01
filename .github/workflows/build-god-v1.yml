@@ -1,0 +1,39 @@
+name: Build God v1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract God app source
+        run: |
+          mkdir -p god-src
+          unzip -q god-app/god-app-source.zip -d god-src
+          find god-src -maxdepth 3 -type f | head -n 100
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build debug APK
+        working-directory: god-src/src
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: god-v1-debug-apk
+          path: god-src/src/**/build/outputs/apk/**/*.apk
+          if-no-files-found: error
