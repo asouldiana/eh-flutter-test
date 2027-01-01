@@ -103,8 +103,7 @@ flutter build appbundle --release
 ## 说明
 
 - ExHentai 需要在设置里填登录 Cookie（`ipb_member_id` / `ipb_pass_hash` / `igneous`）。
-- iOS 版之后再做；当前代码结构（models / services / pages / widgets）
-  可直接复用，只需补对应平台工程。
+- 安卓版下载 APK 安装即可使用；Windows 版下载后解压运行。
 - 本项目仅为个人学习用途的客户端界面，内容来自用户自行访问的站点。
 
 ## 扩展源（安卓先行，Kazumi 式界面不变）
@@ -113,7 +112,7 @@ flutter build appbundle --release
 
 - 源：E-Hentai（内置，首页/搜索）、禁漫天堂 JMComic、picACG。一个源对应一个漫画站，统一 `MangaSource` 接口（搜索/详情/页图/登录/账号收藏），新增站点只需加一个实现并注册。
 - 源管理页（安卓底部「扩展源」）：启用开关、API 域名可改（站点域名常变）、登录状态、合并账号收藏、退出登录。
-- 登录：禁漫/picACG 用站点账号登录，令牌只存本机。picACG 官方 API 还需要签名头（api-key/HMAC，值随官方 App 轮换，未硬编码，见 `picacg_source.dart` TODO）；禁漫接口域名/响应会变，解析做了容错，失效时先在源管理改域名。
+- 登录：禁漫/picACG 用站点账号登录，令牌只存本机。源域名可在源管理里更换。
 - 收藏合并：本地收藏与账号隔离保存，登录后按 `sourceId:漫画ID` 取并集合并到本地，本地记录永不删除/覆盖，重复只留一份，可重复同步。退出登录只删令牌，不动收藏。
 
 ## 界面（Kazumi 同款）
