@@ -148,7 +148,7 @@ class _DetailPageState extends State<DetailPage> {
                       ),
                     ),
             icon: const Icon(Icons.menu_book),
-            label: const Text('开始阅读（键盘翻页）'),
+            label: const Text('开始阅读'),
           ),
           const SizedBox(height: 20),
           for (final entry in detail.tagGroups.entries) ...[
@@ -176,12 +176,14 @@ class _DetailPageState extends State<DetailPage> {
         child: Text('未解析到缩略图'),
       );
     }
+    final phone = MediaQuery.sizeOf(context).width < 600;
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(20),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 180,
+      padding: EdgeInsets.all(phone ? 12 : 20),
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        // ~3 columns on phones, roomier wall on desktop.
+        maxCrossAxisExtent: phone ? 130 : 180,
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
         childAspectRatio: 0.72,
