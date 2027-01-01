@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'pages/favorites_page.dart';
 import 'pages/home_page.dart';
 import 'pages/search_page.dart';
 import 'pages/settings_page.dart';
+import 'pages/sources_page.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/side_nav.dart';
@@ -33,12 +35,18 @@ class _ShellState extends State<_Shell> {
   int _index = 0;
   bool _ready = false;
 
-  static const _pages = [
-    HomePage(),
-    SearchPage(),
-    FavoritesPage(),
-    SettingsPage(),
-  ];
+  // Extension sources ship on Android first; Windows keeps its 4 tabs
+  // until adapted later.
+  static bool get _showSources =>
+      defaultTargetPlatform == TargetPlatform.android;
+
+  static List<Widget> get _pages => [
+        const HomePage(),
+        const SearchPage(),
+        const FavoritesPage(),
+        if (_showSources) const SourcesPage(),
+        const SettingsPage(),
+      ];
 
   @override
   void initState() {
@@ -74,22 +82,28 @@ class _ShellState extends State<_Shell> {
               bottomNavigationBar: NavigationBar(
                 selectedIndex: _index,
                 onDestinationSelected: _select,
-                destinations: const [
-                  NavigationDestination(
+                destinations: [
+                  const NavigationDestination(
                     icon: Icon(Icons.home_outlined),
                     selectedIcon: Icon(Icons.home),
                     label: '首页',
                   ),
-                  NavigationDestination(
+                  const NavigationDestination(
                     icon: Icon(Icons.search),
                     label: '搜索',
                   ),
-                  NavigationDestination(
+                  const NavigationDestination(
                     icon: Icon(Icons.favorite_border),
                     selectedIcon: Icon(Icons.favorite),
                     label: '收藏',
                   ),
-                  NavigationDestination(
+                  if (_showSources)
+                    const NavigationDestination(
+                      icon: Icon(Icons.extension_outlined),
+                      selectedIcon: Icon(Icons.extension),
+                      label: '扩展源',
+                    ),
+                  const NavigationDestination(
                     icon: Icon(Icons.settings_outlined),
                     selectedIcon: Icon(Icons.settings),
                     label: '设置',
