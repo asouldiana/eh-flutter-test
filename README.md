@@ -1,6 +1,6 @@
 # eh-flutter-test
 
-本仓库包含两个安卓漫画软件，点开就能下载。
+本仓库包含安卓漫画软件与 Clash 客户端，点开就能下载。
 
 ## 一、综合漫画客户端（EH / 禁漫天堂 / picACG）
 
@@ -30,5 +30,13 @@ Kazumi 式界面与操作逻辑，一个软件同时浏览 EH（E-Hentai / ExHen
 本软件基于开源项目 Mihon 修改，原项目地址：https://github.com/mihonapp/mihon
 
 功能、界面、扩展源系统均来自原项目，感谢原作者与社区。原项目为免费开源软件（Apache-2.0），本身不提供任何漫画内容，内容来自用户自行安装的扩展源。
+
+## 四、Clash Fuck（安卓 Clash 客户端）
+
+安卓 Clash 客户端，基于 FlClash，界面与交互 1:1 复刻原版 Clash for Android，图标为原版 Clash 图标的绿色版。
+
+**[下载 Clash Fuck APK](https://github.com/asouldiana/eh-flutter-test/releases/download/clash-fuck/clash-fuck.apk)**
+
+基于开源项目 FlClash，原项目地址：https://github.com/concord-net/FlClash
 
 本仓库仅为个人学习用途，内容来自用户自行访问的站点。
