@@ -5,10 +5,11 @@ import '../models/key_bindings.dart';
 import '../services/eh_api.dart';
 import '../services/storage_service.dart';
 
-/// Keyboard-first reader.
-/// Default: Right/Space next, Left prev, Down next, Up prev,
-/// Home first page, End last page, Esc back. Keys are rebindable
-/// in Settings.
+/// Reader: touch swipe (PageView) + tap left/right edge to turn pages,
+/// tap centre to show/hide bars — for Android phones. Keyboard also works:
+/// Right/Space next, Left prev, Down next, Up prev, Home first page,
+/// End last page, Esc back. Keys are rebindable in Settings.
+/// Android system back / swipe-back pops back to the detail page.
 class ReaderPage extends StatefulWidget {
   const ReaderPage({
     super.key,
@@ -31,6 +32,7 @@ class _ReaderPageState extends State<ReaderPage> {
   final Map<int, String> _imageCache = {};
   final FocusNode _focusNode = FocusNode();
   late final KeyBindings _bindings;
+  bool _barsVisible = true;
 
   @override
   void initState() {
@@ -95,16 +97,32 @@ class _ReaderPageState extends State<ReaderPage> {
       onKeyEvent: _onKey,
       child: Scaffold(
         backgroundColor: Colors.black,
-        appBar: AppBar(
-          backgroundColor: Colors.black,
-          title: Text(
-            '${widget.title}  (${_index + 1}/${widget.pageUrls.length})',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
+        appBar: _barsVisible
+            ? AppBar(
+                backgroundColor: Colors.black,
+                title: Text(
+                  '${widget.title}  (${_index + 1}/${widget.pageUrls.length})',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              )
+            : null,
         body: GestureDetector(
-          onTap: () => _focusNode.requestFocus(),
+          // Tap zones: left third = previous, right third = next,
+          // centre = show/hide bars. Horizontal swipe is handled by
+          // PageView itself; pinch zoom by InteractiveViewer.
+          onTapUp: (details) {
+            _focusNode.requestFocus();
+            final width = MediaQuery.sizeOf(context).width;
+            final x = details.globalPosition.dx;
+            if (x < width / 3) {
+              _goTo(_index - 1);
+            } else if (x > width * 2 / 3) {
+              _goTo(_index + 1);
+            } else {
+              setState(() => _barsVisible = !_barsVisible);
+            }
+          },
           child: PageView.builder(
             controller: _controller,
             itemCount: widget.pageUrls.length,
@@ -147,32 +165,37 @@ class _ReaderPageState extends State<ReaderPage> {
             },
           ),
         ),
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            children: [
-              IconButton(
-                onPressed: () => _goTo(_index - 1),
-                icon: const Icon(Icons.arrow_back),
-              ),
-              Expanded(
-                child: Slider(
-                  value: _index.toDouble(),
-                  min: 0,
-                  max: (widget.pageUrls.length - 1).toDouble(),
-                  divisions: widget.pageUrls.length > 1
-                      ? widget.pageUrls.length - 1
-                      : null,
-                  onChanged: (value) => _goTo(value.round()),
+        bottomNavigationBar: _barsVisible
+            ? SafeArea(
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        onPressed: () => _goTo(_index - 1),
+                        icon: const Icon(Icons.arrow_back),
+                      ),
+                      Expanded(
+                        child: Slider(
+                          value: _index.toDouble(),
+                          min: 0,
+                          max: (widget.pageUrls.length - 1).toDouble(),
+                          divisions: widget.pageUrls.length > 1
+                              ? widget.pageUrls.length - 1
+                              : null,
+                          onChanged: (value) => _goTo(value.round()),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => _goTo(_index + 1),
+                        icon: const Icon(Icons.arrow_forward),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                onPressed: () => _goTo(_index + 1),
-                icon: const Icon(Icons.arrow_forward),
-              ),
-            ],
-          ),
-        ),
+              )
+            : null,
       ),
     );
   }
