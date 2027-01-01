@@ -1,5 +1,5 @@
 name: eh_kazumi_desktop
-description: Kazumi-style wide desktop UI with EhViewer-style gallery browsing for Windows.
+description: Kazumi-style UI with EhViewer-style gallery browsing for Windows and Android.
 publish_to: 'none'
 version: 0.1.0+1
 
