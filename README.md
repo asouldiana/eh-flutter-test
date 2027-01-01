@@ -13,7 +13,15 @@ Kazumi 式界面与操作逻辑，一个软件同时浏览 EH（E-Hentai / ExHen
 - 账号登录（禁漫 / picACG），登录后本地收藏与账号收藏自动合并，一条不丢
 - 深色 / 浅色双主题，设置里自由切换
 
-## 二、全知全能的神（God）
+## 二、全知全能的神 V2（God，Kotatsu-Redo 版）
+
+安卓漫画阅读软件，界面与功能 1:1 还原 Kotatsu-Redo，只改名字和图标。
+
+**[进入全知全能的神 V2](god-app-v2/)**
+
+基于开源项目 Kotatsu-Redo，原项目地址：https://github.com/Kotatsu-Redo/Kotatsu-Redo
+
+## 三、全知全能的神 V1（God，Mihon 版）
 
 安卓漫画阅读软件，界面与功能 1:1 还原 Mihon，只改了名字和图标：应用名「全知全能的神」，图标为行书「神」字，软件内 Mihon 字样改为 God。
 
