@@ -6,7 +6,7 @@ import '../services/source_storage.dart';
 import 'source.dart';
 
 /// Shared plumbing for built-in sources: configurable domain + local token.
-abstract class BaseSource implements MangaSource {
+abstract class BaseSource extends MangaSource {
   final _storage = SourceStorage.instance;
 
   @override
