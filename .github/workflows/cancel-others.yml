@@ -1,0 +1,14 @@
+name: Cancel other Build APK runs (temporary)
+"on": workflow_dispatch
+permissions:
+  actions: write
+jobs:
+  cancel:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for status in queued in_progress; do
+            gh api "repos/${{ github.repository }}/actions/workflows/build.yml/runs?status=$status&per_page=100" --jq '.workflow_runs[] | select(.run_number != 106) | .id' | while read id; do echo "Cancelling $id"; gh api -X POST "repos/${{ github.repository }}/actions/runs/$id/cancel" || true; done
+          done
