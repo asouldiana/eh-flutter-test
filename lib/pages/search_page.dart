@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/gallery.dart';
 import '../services/eh_api.dart';
+import '../services/tag_translation_service.dart';
 import '../widgets/gallery_grid.dart';
 import '../widgets/state_views.dart';
 
@@ -49,8 +50,11 @@ class _SearchPageState extends State<SearchPage> {
       _searched = true;
     });
     try {
+      await TagTranslationService.instance.ensureLoaded();
       final result = await EhApi.instance.fetchGalleries(
-        query: _controller.text.trim(),
+        // Chinese tag names map back to EH syntax, e.g. 巨乳 -> female:"big breasts$"
+        query: TagTranslationService.instance
+            .translateQuery(_controller.text.trim()),
         categoryBits: _categories[_category] ?? 0,
       );
       if (!mounted) return;
@@ -77,7 +81,7 @@ class _SearchPageState extends State<SearchPage> {
                   child: TextField(
                     controller: _controller,
                     decoration: const InputDecoration(
-                      hintText: '关键词 / tag，如 language:chinese',
+                      hintText: '关键词 / 中文标签，如 巨乳、language:chinese',
                       prefixIcon: Icon(Icons.search),
                     ),
                     onSubmitted: (_) => _search(),
