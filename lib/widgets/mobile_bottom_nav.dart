@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Phone Kazumi bottom bar: 推荐 / 排名 / 收藏 / 我的,
-/// selected item in a muted-green capsule over its label.
+/// selected item in a pale-blue capsule over its label.
 class MobileBottomNav extends StatelessWidget {
   const MobileBottomNav({super.key, required this.index, required this.onChanged});
 
@@ -18,7 +18,7 @@ class MobileBottomNav extends StatelessWidget {
       (icon: Icons.settings_outlined, sel: Icons.settings, label: '我的'),
     ];
     return Container(
-      color: const Color(0xFF101613),
+      color: const Color(0xFFF7F8FC),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -36,17 +36,17 @@ class MobileBottomNav extends StatelessWidget {
                         height: 34,
                         decoration: BoxDecoration(
                           color: index == i
-                              ? const Color(0xFF33473A)
+                              ? const Color(0xFFDCE9FF)
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Icon(index == i ? items[i].sel : items[i].icon,
-                            size: 24, color: const Color(0xFFE8EDE9)),
+                            size: 24, color: const Color(0xFF111827)),
                       ),
                       const SizedBox(height: 3),
                       Text(items[i].label,
                           style: const TextStyle(
-                              fontSize: 12, color: Color(0xFFE8EDE9))),
+                              fontSize: 12, color: Color(0xFF111827))),
                     ]),
                   ),
                 ),
