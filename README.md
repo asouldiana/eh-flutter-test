@@ -17,7 +17,7 @@ Kazumi 式界面与操作逻辑，一个软件同时浏览 EH（E-Hentai / ExHen
 
 安卓漫画阅读软件，界面与功能 1:1 还原 Kotatsu-Redo，只改名字和图标。
 
-**[进入全知全能的神 V2](god-app-v2/)**
+**[下载《全知全能的神》V2 APK](https://github.com/asouldiana/eh-flutter-test/releases/download/god-v2/god-v2.apk)**
 
 基于开源项目 Kotatsu-Redo，原项目地址：https://github.com/Kotatsu-Redo/Kotatsu-Redo
 
