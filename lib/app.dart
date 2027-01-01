@@ -8,6 +8,7 @@ import 'pages/settings_page.dart';
 import 'pages/sources_page.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
+import 'widgets/mobile_bottom_nav.dart';
 import 'widgets/side_nav.dart';
 
 class EhKazumiApp extends StatelessWidget {
@@ -40,14 +41,19 @@ class _ShellState extends State<_Shell> {
   static bool get _showSources =>
       defaultTargetPlatform == TargetPlatform.android;
 
-  static List<Widget> get _pages => [
-        const HomePage(),
+  List<Widget> get _pages => [
+        HomePage(onSearch: () => _select(1)),
         const SearchPage(),
-        const HomePage(initialMode: HomeMode.ranking),
+        HomePage(initialMode: HomeMode.ranking, onSearch: () => _select(1)),
         const FavoritesPage(),
         if (_showSources) const SourcesPage(),
         const SettingsPage(),
       ];
+
+  int get _settingsPage => _showSources ? 5 : 4;
+
+  // Phone bottom bar 推荐/排名/收藏/我的 -> shell pages.
+  List<int> get _bottomPages => [0, 2, 3, _settingsPage];
 
   @override
   void initState() {
@@ -72,12 +78,29 @@ class _ShellState extends State<_Shell> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _index != 0) _select(0);
       },
-      child: Scaffold(
-        body: Row(children: [
-          SideNav(index: _index, onChanged: _select, onSearch: () => _select(1), showSources: _showSources),
-          Expanded(child: IndexedStack(index: _index, children: _pages)),
-        ]),
-      ),
+      child: LayoutBuilder(builder: (context, constraints) {
+        // Phone (<600px): Kazumi mobile — dark theme, bottom bar.
+        // Desktop keeps the previous light left-rail layout.
+        if (constraints.maxWidth < 600) {
+          final bottom = _bottomPages.indexOf(_index);
+          return Theme(
+            data: AppTheme.dark(),
+            child: Scaffold(
+              body: IndexedStack(index: _index, children: _pages),
+              bottomNavigationBar: MobileBottomNav(
+                index: bottom < 0 ? 0 : bottom,
+                onChanged: (i) => _select(_bottomPages[i]),
+              ),
+            ),
+          );
+        }
+        return Scaffold(
+          body: Row(children: [
+            SideNav(index: _index, onChanged: _select, onSearch: () => _select(1), showSources: _showSources),
+            Expanded(child: IndexedStack(index: _index, children: _pages)),
+          ]),
+        );
+      }),
     );
   }
 }
