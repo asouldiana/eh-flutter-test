@@ -12,13 +12,14 @@ class SideNav extends StatelessWidget {
       if(showSources)(icon:Icons.extension_outlined,sel:Icons.extension,label:'扩展源',page:4),
       (icon:Icons.settings_outlined,sel:Icons.settings,label:'',page:showSources?5:4),
     ];
-    return Container(width:72,color:const Color(0xFFF1F3F9),child:SafeArea(child:Column(children:[
+    final scheme=Theme.of(context).colorScheme; final dark=Theme.of(context).brightness==Brightness.dark;
+    return Container(width:72,color:dark?const Color(0xFF141A17):const Color(0xFFF1F3F9),child:SafeArea(child:Column(children:[
       const SizedBox(height:12),
-      InkWell(onTap:onSearch,borderRadius:BorderRadius.circular(16),child:Container(width:52,height:52,decoration:BoxDecoration(color:index==1?const Color(0xFFDCE9FF):const Color(0xFFE3ECFF),borderRadius:BorderRadius.circular(16)),child:const Icon(Icons.search,color:Color(0xFF2F4B7C)))),
+      InkWell(onTap:onSearch,borderRadius:BorderRadius.circular(16),child:Container(width:52,height:52,decoration:BoxDecoration(color:index==1?scheme.secondaryContainer:scheme.surfaceContainerHighest,borderRadius:BorderRadius.circular(16)),child:Icon(Icons.search,color:scheme.onSecondaryContainer))),
       const Spacer(),
       for(final it in items) Padding(padding:const EdgeInsets.only(bottom:10),child:InkWell(onTap:()=>onChanged(it.page),borderRadius:BorderRadius.circular(18),child:Column(mainAxisSize:MainAxisSize.min,children:[
-        Container(width:54,height:34,decoration:BoxDecoration(color:index==it.page?const Color(0xFFDCE9FF):Colors.transparent,borderRadius:BorderRadius.circular(18)),child:Icon(index==it.page?it.sel:it.icon,size:23,color:const Color(0xFF374151))),
-        if(it.label.isNotEmpty) Text(it.label,style:const TextStyle(fontSize:11,color:Color(0xFF374151))),
+        Container(width:54,height:34,decoration:BoxDecoration(color:index==it.page?scheme.secondaryContainer:Colors.transparent,borderRadius:BorderRadius.circular(18)),child:Icon(index==it.page?it.sel:it.icon,size:23,color:scheme.onSurfaceVariant)),
+        if(it.label.isNotEmpty) Text(it.label,style:TextStyle(fontSize:11,color:scheme.onSurfaceVariant)),
       ]))),
       const SizedBox(height:8),
     ])));
