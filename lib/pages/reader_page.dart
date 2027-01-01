@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../models/key_bindings.dart';
+import '../services/eh_api.dart';
+import '../services/storage_service.dart';
+
+/// Keyboard-first reader.
+/// Default: Right/Space next, Left prev, Down next, Up prev,
+/// Home first page, End last page, Esc back. Keys are rebindable
+/// in Settings.
+class ReaderPage extends StatefulWidget {
+  const ReaderPage({
+    super.key,
+    required this.title,
+    required this.pageUrls,
+    this.initialPage = 0,
+  });
+
+  final String title;
+  final List<String> pageUrls;
+  final int initialPage;
+
+  @override
+  State<ReaderPage> createState() => _ReaderPageState();
+}
+
+class _ReaderPageState extends State<ReaderPage> {
+  late final PageController _controller;
+  late int _index;
+  final Map<int, String> _imageCache = {};
+  final FocusNode _focusNode = FocusNode();
+  late final KeyBindings _bindings;
+
+  @override
+  void initState() {
+    super.initState();
+    _index = widget.initialPage.clamp(0, widget.pageUrls.length - 1).toInt();
+    _controller = PageController(initialPage: _index);
+    _bindings = StorageService.instance.keyBindings;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _goTo(int page) {
+    final target = page.clamp(0, widget.pageUrls.length - 1).toInt();
+    _controller.animateToPage(
+      target,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final id = event.logicalKey.keyId;
+    if (id == _bindings.nextPage ||
+        id == _bindings.scrollDown ||
+        event.logicalKey == LogicalKeyboardKey.space) {
+      _goTo(_index + 1);
+    } else if (id == _bindings.prevPage || id == _bindings.scrollUp) {
+      _goTo(_index - 1);
+    } else if (id == _bindings.home) {
+      _goTo(0);
+    } else if (id == _bindings.end) {
+      _goTo(widget.pageUrls.length - 1);
+    } else if (id == _bindings.back) {
+      Navigator.of(context).pop();
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  Future<String> _imageUrl(int index) async {
+    final cached = _imageCache[index];
+    if (cached != null) return cached;
+    final url = await EhApi.instance.fetchImageUrl(widget.pageUrls[index]);
+    _imageCache[index] = url;
+    return url;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Focus(
+      focusNode: _focusNode,
+      autofocus: true,
+      onKeyEvent: _onKey,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        appBar: AppBar(
+          backgroundColor: Colors.black,
+          title: Text(
+            '${widget.title}  (${_index + 1}/${widget.pageUrls.length})',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        body: GestureDetector(
+          onTap: () => _focusNode.requestFocus(),
+          child: PageView.builder(
+            controller: _controller,
+            itemCount: widget.pageUrls.length,
+            onPageChanged: (page) => setState(() => _index = page),
+            itemBuilder: (context, index) {
+              return FutureBuilder<String>(
+                future: _imageUrl(index),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError || snapshot.data == null) {
+                    return Center(
+                      child: Text(
+                        '加载失败：${snapshot.error}',
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    );
+                  }
+                  return InteractiveViewer(
+                    maxScale: 4,
+                    child: Center(
+                      child: Image.network(
+                        snapshot.data!,
+                        fit: BoxFit.contain,
+                        headers: {
+                          if (StorageService.instance.cookie.isNotEmpty)
+                            'Cookie': StorageService.instance.cookie,
+                        },
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.broken_image,
+                          color: Colors.white,
+                          size: 48,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: () => _goTo(_index - 1),
+                icon: const Icon(Icons.arrow_back),
+              ),
+              Expanded(
+                child: Slider(
+                  value: _index.toDouble(),
+                  min: 0,
+                  max: (widget.pageUrls.length - 1).toDouble(),
+                  divisions: widget.pageUrls.length > 1
+                      ? widget.pageUrls.length - 1
+                      : null,
+                  onChanged: (value) => _goTo(value.round()),
+                ),
+              ),
+              IconButton(
+                onPressed: () => _goTo(_index + 1),
+                icon: const Icon(Icons.arrow_forward),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
