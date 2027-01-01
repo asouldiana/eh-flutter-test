@@ -48,13 +48,14 @@ class EhApi {
     String query = '',
     int page = 0,
     int categoryBits = 0,
+    String path = '/',
   }) async {
     final params = <String, String>{
       'page': '$page',
       if (query.isNotEmpty) 'f_search': query,
       if (categoryBits != 0) 'f_cats': '$categoryBits',
     };
-    final uri = Uri.parse('${_storage.baseUrl}/')
+    final uri = Uri.parse('${_storage.baseUrl}$path')
         .replace(queryParameters: params);
     final doc = await _get(uri.toString());
     return _parseGalleryList(doc);
