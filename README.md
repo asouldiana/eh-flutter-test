@@ -1,6 +1,11 @@
-# EH Kazumi（Windows + Android）
+# eh-flutter-test
 
-Kazumi 式宽广界面 + EhViewer 式内容浏览的 Flutter 应用，同一套代码跑 Windows 和安卓。
+综合类漫画客户端，主要面向安卓。Kazumi 式界面与操作逻辑，一个软件同时浏览 EH（E-Hentai / ExHentai）、禁漫天堂、picACG 三个站，左上角一键切换内容源。
+
+- 三源合一：热门 / 排名 / 最新 / 推荐，搜索、详情、阅读、收藏同一套操作
+- EH 标签中文翻译（EhSyringe 同源标签库），中文搜标签
+- 账号登录（禁漫 / picACG），登录后本地收藏与账号收藏自动合并，一条不丢
+- 手机端深色界面、3 列海报网格、底部导航，与 Kazumi 手机版一致；Windows 版宽屏适配、键盘翻页可绑定
 
 ## 功能
 
