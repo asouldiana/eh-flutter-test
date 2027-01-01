@@ -17,8 +17,9 @@ class MobileBottomNav extends StatelessWidget {
       (icon: Icons.favorite_border, sel: Icons.favorite, label: '收藏'),
       (icon: Icons.settings_outlined, sel: Icons.settings, label: '我的'),
     ];
+    final scheme = Theme.of(context).colorScheme;
     return Container(
-      color: const Color(0xFFF7F8FC),
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -36,17 +37,16 @@ class MobileBottomNav extends StatelessWidget {
                         height: 34,
                         decoration: BoxDecoration(
                           color: index == i
-                              ? const Color(0xFFDCE9FF)
+                              ? scheme.secondaryContainer
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Icon(index == i ? items[i].sel : items[i].icon,
-                            size: 24, color: const Color(0xFF111827)),
+                            size: 24, color: scheme.onSurface),
                       ),
                       const SizedBox(height: 3),
                       Text(items[i].label,
-                          style: const TextStyle(
-                              fontSize: 12, color: Color(0xFF111827))),
+                          style: TextStyle(fontSize: 12, color: scheme.onSurface)),
                     ]),
                   ),
                 ),
