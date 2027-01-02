@@ -1,7 +1,7 @@
 name: eh_kazumi_desktop
 description: Kazumi-style UI with EhViewer-style gallery browsing for Windows and Android.
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.2.0+3
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
