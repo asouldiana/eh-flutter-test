@@ -1,6 +1,6 @@
 # software-test
 
-本仓库包含安卓漫画软件与 Clash 客户端，点开就能下载。
+本仓库包含安卓漫画软件、Clash 客户端与 Windows 乐器软件，点开就能下载。
 
 ## 一、综合漫画客户端 v0.2.0（EH / 禁漫天堂 / picACG）
 
@@ -58,3 +58,9 @@
 基于开源项目 FlClash，原项目地址：https://github.com/concord-net/FlClash
 
 本仓库仅为个人学习用途，内容来自用户自行访问的站点。
+
+## 六、原神联机乐器（Windows）
+
+21 键风之琴，点开 exe 就能弹。键盘 QWERTYU / ASDFGHJ / ZXCVBNM 三排对应高 / 中 / 低音，鼠标也能点，多键同按合奏，音量可调，音色可在风之琴 / 钢琴 / 吉他 / 八音盒之间切换。单人离线可用，不需登录、不需打开原神；带在线房间 / 聆听入口，创建房间或输入房间号加入。
+
+**[下载原神联机乐器 exe，点开即可使用](https://github.com/asouldiana/software-test/releases/download/genshin-lyre/genshin-lyre.exe)**
