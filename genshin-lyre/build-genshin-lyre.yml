@@ -14,9 +14,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: pip install numpy sounddevice pyinstaller
+        run: pip install pywebview pyinstaller
       - name: Build single exe
-        run: pyinstaller --onefile --windowed --name genshin-lyre genshin-lyre/genshin_lyre.py
+        run: pyinstaller --onefile --windowed --name genshin-lyre --add-data "genshin-lyre/web;web" genshin-lyre/launcher.py
       - name: Upload exe artifact
         uses: actions/upload-artifact@v4
         with:

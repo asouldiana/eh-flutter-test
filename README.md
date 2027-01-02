@@ -61,6 +61,6 @@
 
 ## 六、原神联机乐器（Windows）
 
-21 键风之琴，点开 exe 就能弹。键盘 QWERTYU / ASDFGHJ / ZXCVBNM 三排对应高 / 中 / 低音，鼠标也能点，多键同按合奏，音量可调，音色可在风之琴 / 钢琴 / 吉他 / 八音盒之间切换。单人离线可用，不需登录、不需打开原神；带在线房间 / 聆听入口，创建房间或输入房间号加入。
+原神乐器，点开 exe 就能弹，声音和游戏里一样。风物之诗琴、镜花之琴、老旧的诗琴、悠可琴、「余音」、谐律键琴、跃律琴等游戏内乐器，键盘字母键演奏，鼠标也能点，离线可用，不需登录、不需打开原神。基于开源项目 [WindsongLyre-Sim](https://github.com/VanillaNahida/WindsongLyre-Sim) 打包，保留原界面与乐器采样，GPL-3.0。
 
 **[下载原神联机乐器 exe，点开即可使用](https://github.com/asouldiana/software-test/releases/download/genshin-lyre/genshin-lyre.exe)**
