@@ -25,11 +25,13 @@ jobs:
         run: |
           cd god-src/src
           chmod +x gradlew
-          ./gradlew assembleDebug || ./gradlew assembleDebug
+          ./gradlew assembleRelease || ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: god-app-v2-apk
-          path: god-src/src/**/*.apk
+          path: |
+            god-src/src/**/outputs/apk/release/*.apk
+            **/*.apk
           if-no-files-found: error
