@@ -1,7 +1,13 @@
+---
 name: Build Android APK
 
 "on":
   workflow_dispatch:
+    inputs:
+      flavor:
+        description: manga or god3rd
+        required: true
+        default: manga
 
 jobs:
   build:
@@ -9,31 +15,32 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-
       - name: Create Android platform files
         run: flutter create --platforms=android --project-name eh_kazumi .
-
-      - name: Ensure INTERNET permission
+      - name: Apply flavour name and icon
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
           if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
             sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$MANIFEST"
           fi
-          grep -n 'android.permission.INTERNET' "$MANIFEST"
-
+          if [ "${{ inputs.flavor }}" = "god3rd" ]; then
+            sed -i 's/android:label="[^"]*"/android:label="全知全能的神"/' "$MANIFEST"
+            cp -r assets/icons/god/mipmap-* android/app/src/main/res/
+          else
+            sed -i 's/android:label="[^"]*"/android:label="综合漫画"/' "$MANIFEST"
+            cp -r assets/icons/manga/mipmap-* android/app/src/main/res/
+          fi
+          grep -n 'android:label' "$MANIFEST"
       - name: Install dependencies
         run: flutter pub get
-
-      - name: Build release APK
-        run: flutter build apk --release
-
+      - name: Build release APK (arm64)
+        run: flutter build apk --release --target-platform android-arm64 --dart-define=APP_FLAVOR=${{ inputs.flavor }}
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: eh-flutter-test-apk
+          name: apk-${{ inputs.flavor }}
           path: build/app/outputs/flutter-apk/app-release.apk
