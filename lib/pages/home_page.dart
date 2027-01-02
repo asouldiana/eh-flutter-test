@@ -5,6 +5,7 @@ import '../models/gallery.dart';
 import '../services/eh_api.dart';
 import '../sources/source.dart';
 import '../sources/source_registry.dart';
+import 'history_page.dart';
 import 'reader_page.dart';
 import '../widgets/gallery_grid.dart';
 import '../widgets/state_views.dart';
@@ -97,7 +98,7 @@ class _HomePageState extends State<HomePage> {
       if (images.isEmpty) throw SourceException('没有拿到页图');
       await Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => ReaderPage(
-            title: gallery.title, pageUrls: images, directImages: true),
+            title: gallery.title, pageUrls: images, directImages: true, gallery: gallery),
       ));
     } catch (e) {
       if (!mounted) return;
@@ -172,7 +173,7 @@ class _HomePageState extends State<HomePage> {
             padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
             child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
               IconButton(tooltip: '搜索', onPressed: widget.onSearch, icon: const Icon(Icons.search, size: 27)),
-              IconButton(tooltip: '历史', onPressed: _load, icon: const Icon(Icons.history, size: 27)),
+              IconButton(tooltip: '历史', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HistoryPage())), icon: const Icon(Icons.history, size: 27)),
             ]),
           ),
           Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
@@ -183,7 +184,7 @@ class _HomePageState extends State<HomePage> {
             sourceMenu,
             const SizedBox(width: 20),
             Expanded(child: modeChips),
-            IconButton(tooltip: '历史', onPressed: _load, icon: const Icon(Icons.history)),
+            IconButton(tooltip: '历史', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HistoryPage())), icon: const Icon(Icons.history)),
             IconButton(tooltip: '关闭', onPressed: () => SystemNavigator.pop(), icon: const Icon(Icons.close)),
           ])),
         Expanded(child: _loading

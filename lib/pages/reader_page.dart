@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../models/gallery.dart';
 import '../models/key_bindings.dart';
+import '../services/download_service.dart';
+import '../services/history_service.dart';
 import '../services/eh_api.dart';
 import '../services/storage_service.dart';
 
@@ -17,6 +20,7 @@ class ReaderPage extends StatefulWidget {
     required this.pageUrls,
     this.initialPage = 0,
     this.directImages = false,
+    this.gallery,
   });
 
   final String title;
@@ -26,6 +30,10 @@ class ReaderPage extends StatefulWidget {
   /// True when [pageUrls] are already direct image URLs (extension
   /// sources); false for E-Hentai image pages that need resolving.
   final bool directImages;
+
+  /// When set, reading progress is recorded to history and the
+  /// chapter can be downloaded from the app bar.
+  final Gallery? gallery;
 
   @override
   State<ReaderPage> createState() => _ReaderPageState();
@@ -45,6 +53,7 @@ class _ReaderPageState extends State<ReaderPage> {
     _index = widget.initialPage.clamp(0, widget.pageUrls.length - 1).toInt();
     _controller = PageController(initialPage: _index);
     _bindings = StorageService.instance.keyBindings;
+    _record();
   }
 
   @override
@@ -52,6 +61,26 @@ class _ReaderPageState extends State<ReaderPage> {
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  void _record() {
+    final g = widget.gallery;
+    if (g != null) {
+      HistoryService.instance.record(g, _index, widget.pageUrls.length);
+    }
+  }
+
+  Future<void> _download() async {
+    final g = widget.gallery;
+    if (g == null || !widget.directImages) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final n = await DownloadService.instance
+          .downloadImages(g.sourceId, g.id, widget.pageUrls);
+      messenger.showSnackBar(SnackBar(content: Text('已下载 $n 页到本地')));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('下载失败：$e')));
+    }
   }
 
   void _goTo(int page) {
@@ -112,6 +141,14 @@ class _ReaderPageState extends State<ReaderPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                actions: [
+                  if (widget.gallery != null && widget.directImages)
+                    IconButton(
+                      tooltip: '下载本章',
+                      icon: const Icon(Icons.download),
+                      onPressed: _download,
+                    ),
+                ],
               )
             : null,
         body: GestureDetector(
@@ -133,7 +170,10 @@ class _ReaderPageState extends State<ReaderPage> {
           child: PageView.builder(
             controller: _controller,
             itemCount: widget.pageUrls.length,
-            onPageChanged: (page) => setState(() => _index = page),
+            onPageChanged: (page) {
+              setState(() => _index = page);
+              _record();
+            },
             itemBuilder: (context, index) {
               return FutureBuilder<String>(
                 future: _imageUrl(index),

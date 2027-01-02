@@ -19,7 +19,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:label="EH Kazumi"
+        android:label="综合漫画"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

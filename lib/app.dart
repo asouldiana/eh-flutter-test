@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'app_config.dart';
 import 'pages/favorites_page.dart';
 import 'pages/home_page.dart';
 import 'pages/search_page.dart';
@@ -19,7 +20,7 @@ class EhKazumiApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: StorageService.instance.themeModeNotifier,
       builder: (context, mode, _) => MaterialApp(
-        title: 'EH Kazumi',
+        title: kAppTitle,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),

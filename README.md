@@ -2,13 +2,14 @@
 
 本仓库包含安卓漫画软件与 Clash 客户端，点开就能下载。
 
-## 一、综合漫画客户端（EH / 禁漫天堂 / picACG）
+## 一、综合漫画客户端 v0.2.0（EH / 禁漫天堂 / picACG）
 
 把几个好项目的好功能总结到一起：界面与操作逻辑引用 Kazumi，内容来自 EH（E-Hentai / ExHentai）、禁漫天堂、picACG 三个站，EH 标签中文翻译引用 EhSyringe。一个软件同时浏览三站，左上角一键切换内容源。
 
-**[下载 APK，安装即可使用](https://github.com/asouldiana/software-test/releases/download/v0.1.0/eh-flutter-test.apk)**
+**[下载 v0.2.0 APK，安装即可使用](https://github.com/asouldiana/software-test/releases/download/v0.2.0/eh-manga-v0.2.0.apk)**
 
-- 三源合一：热门 / 排名 / 最新 / 推荐，搜索、详情、阅读、收藏同一套操作
+- 三源合一、自带源：热门 / 排名 / 最新 / 推荐，搜索、详情、阅读、收藏同一套操作，打开就能用，不用另外加规则
+- 阅读历史与进度，点开接着看；章节可下载到本地
 - EH 标签中文翻译，中文搜标签
 - 账号登录（禁漫 / picACG），登录后本地收藏与账号收藏自动合并，一条不丢
 - 深色 / 浅色双主题，设置里自由切换
@@ -45,6 +46,8 @@
 自研项目，完全自主研发。把漫画网页简化端直接做进软件：浏览主页、分类、排行，搜索、阅读、下载、订阅、历史，登录后本地与云端记录阅读进度。
 
 核心技术自主可控，弯道超车，不卡脖子。
+
+**[下载《全知全能的神》3rd APK，安装即可使用](https://github.com/asouldiana/software-test/releases/download/god-3rd/god-3rd.apk)**
 
 ## 五、Clash Fuck（安卓 Clash 客户端）
 
